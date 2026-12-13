@@ -84,6 +84,9 @@ public class MediaAPI {
     public byte[] downloadMediaFile(String audioUri) throws IOException {
         URL url = new URL(audioUri);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        // Without timeouts a server that never answers holds one of the HTTP server's threads forever.
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
 
         try (InputStream in = conn.getInputStream()) {
             try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
