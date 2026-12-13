@@ -22,7 +22,8 @@ import fi.iki.elonen.router.RouterNanoHTTPD;
 public class RouteHandler extends RouterNanoHTTPD.DefaultHandler {
 
     private APIHandler apiHandler = null;
-    private static final String PRIVATE_NETWORK_ACCESS_REQUEST = "Access-Control-Request-Private-Network";
+    // Lower case: NanoHTTPD stores request header names in lower case, so the mixed-case name never matched.
+    private static final String PRIVATE_NETWORK_ACCESS_REQUEST = "access-control-request-private-network";
     private static final String PRIVATE_NETWORK_ACCESS_RESPONSE = "Access-Control-Allow-Private-Network";
 
 

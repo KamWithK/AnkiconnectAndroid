@@ -1,5 +1,7 @@
 package com.kamwithk.ankiconnectandroid.routing;
 
+import com.kamwithk.ankiconnectandroid.BuildConfig;
+
 import static fi.iki.elonen.NanoHTTPD.newFixedLengthResponse;
 
 import android.content.Context;
@@ -161,6 +163,7 @@ public class LocalAudioAPIRouting {
 
         SimpleSQLiteQuery query = new SimpleSQLiteQuery(queryString, args.toArray());
         List<Entry> entries = entryDao.getSources(query);
+        db.close(); // getDB() opens a new Room instance on every request
 
         for (Entry entry : entries) {
             String source = entry.source;
@@ -187,7 +190,7 @@ public class LocalAudioAPIRouting {
         JsonObject response = new JsonObject();
         response.addProperty("type", "audioSourceList");
         response.add("audioSources", Parser.gson.toJsonTree(audioSourcesResult, typeToken));
-        Log.d("AnkiConnectAndroid", "audio sources json: " + Parser.gson.toJson(response));
+        if (BuildConfig.DEBUG) Log.d("AnkiConnectAndroid", "audio sources json: " + Parser.gson.toJson(response));
 
         return newFixedLengthResponse(
                 NanoHTTPD.Response.Status.OK,
@@ -251,6 +254,10 @@ public class LocalAudioAPIRouting {
         }
 
         byte[] data = audioFileEntryDao.getData(pathDecoded, source);
+        db.close(); // getDB() opens a new Room instance on every request
+        if (data == null) {
+            return audioError("File not found: " + path);
+        }
 
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
         String mimeType = null;
