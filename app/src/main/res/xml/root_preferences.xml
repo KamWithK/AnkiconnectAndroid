@@ -22,6 +22,13 @@
             app:summary="Allow access from an external site"
             app:iconSpaceReserved="false">
 
+        <SwitchPreferenceCompat
+                app:iconSpaceReserved="false"
+                app:key="local_only"
+                app:defaultValue="false"
+                app:title="@string/settings_local_only_title"
+                app:summary="@string/settings_local_only_summary" />
+
         <EditTextPreference
                 app:iconSpaceReserved="false"
                 app:dialogMessage="Enter the hostname you want to allow access from."

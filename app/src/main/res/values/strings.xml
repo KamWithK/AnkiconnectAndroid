@@ -21,4 +21,6 @@
     <string name="get_dir_path_title">Print Local Audio Directory</string>
     <string name="get_dir_path_title_summary">Prints the expected directory path where the local audio is searched in.</string>
     <string name="dialog_notif_perm_info">This app uses a persistent notification to inform you that the server is running. Please enable notifications to see this.</string>
+    <string name="settings_local_only_title">Only accept connections from this device</string>
+    <string name="settings_local_only_summary">Other devices on the network cannot reach the server. Restart the server after changing this.</string>
 </resources>

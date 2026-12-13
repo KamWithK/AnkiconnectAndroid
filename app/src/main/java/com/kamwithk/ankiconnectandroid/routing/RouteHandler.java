@@ -52,6 +52,14 @@ public class RouteHandler extends RouterNanoHTTPD.DefaultHandler {
             apiHandler = new APIHandler(new IntegratedAPI(context), context);
         }
 
+//        A web page can send simple POST requests here without a CORS preflight, so the browser runs them even
+//        though it hides the response. Refuse web origins other than the configured CORS host; browser
+//        extensions (Yomitan) and apps, which send an extension origin or none, are not affected.
+        String origin = session.getHeaders().get("origin");
+        if (origin != null && !isAllowedOrigin(origin, corsHost(context))) {
+            return newFixedLengthResponse(NanoHTTPD.Response.Status.FORBIDDEN, NanoHTTPD.MIME_PLAINTEXT, "Origin not allowed");
+        }
+
 //        Enforce UTF-8 encoding (response doesn't always contain by default)
         session.getHeaders().put("content-type", contentType);
 
@@ -84,12 +92,22 @@ public class RouteHandler extends RouterNanoHTTPD.DefaultHandler {
 
     private void addCorsHeaders(Context context, NanoHTTPD.Response rep) {
         // Add a CORS header if it is set in the preferences
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String corsHost = sharedPreferences.getString("cors_host", "");
+        String corsHost = corsHost(context);
 
-        if (!corsHost.trim().equals("")) {
+        if (!corsHost.equals("")) {
             rep.addHeader("Access-Control-Allow-Origin", corsHost);
             rep.addHeader("Access-Control-Allow-Headers", "*");
         }
+    }
+
+    private static String corsHost(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return sharedPreferences.getString("cors_host", "").trim();
+    }
+
+    static boolean isAllowedOrigin(String origin, String corsHost) {
+        return origin.equals(corsHost) || corsHost.equals("*")
+                || origin.startsWith("chrome-extension://") || origin.startsWith("moz-extension://")
+                || origin.startsWith("safari-web-extension://");
     }
 }
