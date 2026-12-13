@@ -37,6 +37,8 @@ public class MediaAPI {
         // TODO: investigate why filename gets a number attached to it, i.e. file.png -> file_123456789.png
         String lastPathSegment = Uri.parse(filename).getLastPathSegment();
         lastPathSegment = lastPathSegment == null ? filename : lastPathSegment;
+        // getLastPathSegment() decodes the segment: "%2e%2e%2fx" would become "../x" and leave the cache folder.
+        lastPathSegment = new File(lastPathSegment).getName();
         File file = new File(context.getCacheDir(), lastPathSegment);
 
 //        Write to a temporary file
@@ -55,10 +57,13 @@ public class MediaAPI {
         contentValues.put(FlashCardsContract.AnkiMedia.PREFERRED_NAME, lastPathSegment.replaceAll("\\..*", ""));
 
         ContentResolver contentResolver = context.getContentResolver();
-        Uri returnUri = contentResolver.insert(FlashCardsContract.AnkiMedia.CONTENT_URI, contentValues);
-
-//        Remove temporary file
-        file.deleteOnExit();
+        Uri returnUri;
+        try {
+            returnUri = contentResolver.insert(FlashCardsContract.AnkiMedia.CONTENT_URI, contentValues);
+        } finally {
+//            AnkiDroid has copied the file by now. deleteOnExit() never ran: Android apps are killed, not exited.
+            file.delete();
+        }
 
         return new File(returnUri.getPath()).toString().substring(1);
     }
