@@ -1,5 +1,7 @@
 package com.kamwithk.ankiconnectandroid.routing;
 
+import com.kamwithk.ankiconnectandroid.BuildConfig;
+
 import android.content.Context;
 import android.util.Log;
 
@@ -28,7 +30,8 @@ public class APIHandler {
 
             return forvoAPIRouting.getAudioHandleError(parameters.get("term"), parameters.get("expression"), reading);
         } else {
-            Log.d("AnkiConnectAndroid", "received json: " + json_string);
+            // Requests and responses carry note contents: log them only in debug builds.
+            if (BuildConfig.DEBUG) Log.d("AnkiConnectAndroid", "received json: " + json_string);
             JsonObject raw_json = Parser.parse(json_string);
             return ankiAPIRouting.findRouteHandleError(raw_json);
         }

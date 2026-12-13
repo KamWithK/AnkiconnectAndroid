@@ -1,5 +1,7 @@
 package com.kamwithk.ankiconnectandroid.routing;
 
+import com.kamwithk.ankiconnectandroid.BuildConfig;
+
 import static fi.iki.elonen.NanoHTTPD.newFixedLengthResponse;
 
 import android.content.Context;
@@ -188,7 +190,7 @@ public class LocalAudioAPIRouting {
         JsonObject response = new JsonObject();
         response.addProperty("type", "audioSourceList");
         response.add("audioSources", Parser.gson.toJsonTree(audioSourcesResult, typeToken));
-        Log.d("AnkiConnectAndroid", "audio sources json: " + Parser.gson.toJson(response));
+        if (BuildConfig.DEBUG) Log.d("AnkiConnectAndroid", "audio sources json: " + Parser.gson.toJson(response));
 
         return newFixedLengthResponse(
                 NanoHTTPD.Response.Status.OK,
