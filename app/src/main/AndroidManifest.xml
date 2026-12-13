@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!--
         This permission is required to open another activity from an app in the background
         (i.e. AnkiConnectAndroid opening AnkiDroid when the kiwi browser is in focus)
@@ -55,7 +56,15 @@
                 android:resource="@xml/file_provider_paths" />
         </provider>
 
-        <service android:name=".Service" />
+        <!-- Android 14+ needs a foreground service type. specialUse, not dataSync: dataSync services are
+             stopped after 6 hours a day on Android 15+, and the server must stay up while the user reads. -->
+        <service
+            android:name=".Service"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local AnkiConnect-compatible HTTP server that other apps on the device (dictionaries, readers) call to add notes to AnkiDroid" />
+        </service>
     </application>
 
 </manifest>

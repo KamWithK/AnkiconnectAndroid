@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    compileSdk 33
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.kamwithk.ankiconnectandroid"
         minSdk 26
-        targetSdk 33
+        targetSdk 36
         versionCode 15
         versionName "1.15"
 
