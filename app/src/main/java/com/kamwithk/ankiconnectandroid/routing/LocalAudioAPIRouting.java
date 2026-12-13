@@ -161,6 +161,7 @@ public class LocalAudioAPIRouting {
 
         SimpleSQLiteQuery query = new SimpleSQLiteQuery(queryString, args.toArray());
         List<Entry> entries = entryDao.getSources(query);
+        db.close(); // getDB() opens a new Room instance on every request
 
         for (Entry entry : entries) {
             String source = entry.source;
@@ -251,6 +252,10 @@ public class LocalAudioAPIRouting {
         }
 
         byte[] data = audioFileEntryDao.getData(pathDecoded, source);
+        db.close(); // getDB() opens a new Room instance on every request
+        if (data == null) {
+            return audioError("File not found: " + path);
+        }
 
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
         String mimeType = null;
