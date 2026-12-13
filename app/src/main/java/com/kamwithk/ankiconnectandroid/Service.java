@@ -56,7 +56,7 @@ public class Service extends android.app.Service {
 
     @Override
     public void onDestroy() {
-        server.stop();
+        if (server != null) server.stop(); // null when the port was busy and the server never started
         super.onDestroy();
     }
 
